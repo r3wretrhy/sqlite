@@ -61,6 +61,15 @@ do_execsql_test 1081 {
   SELECT decimal_exp('+123e+4');
 } {+1.23e+06}
 
+# A non-digit ends the exponent.  "1e-2.5" is 0.01, the same value
+# CAST('1e-2.5' AS REAL) returns, not 1e-25.
+#
+do_execsql_test 1090 {
+  SELECT decimal('1e-2.5'), decimal('1e2x3'), decimal('1.2e3.4'),
+         decimal('1e-2e3'), decimal('1e2 3'), decimal('1e2x'),
+         decimal('1.5e2'), decimal('12.5e-1'), decimal('+123e+4'),
+         decimal('1.0e-2');
+} {0.01 100 1200 0.01 100 100 150 1.25 1230000 0.010}
 
 do_execsql_test 2000 {
   CREATE TABLE t1(seq INTEGER PRIMARY KEY, val TEXT);
