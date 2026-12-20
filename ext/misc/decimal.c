@@ -104,17 +104,15 @@ static Decimal *decimalNewFromText(const char *zIn, int n){
     }else if( c=='e' || c=='E' ){
       int j = i+1;
       int neg = 0;
-      if( j>=n ) break;
-      if( zIn[j]=='-' ){
-        neg = 1;
-        j++;
-      }else if( zIn[j]=='+' ){
+      if( j<n && (zIn[j]=='-' || zIn[j]=='+') ){
+        neg = (zIn[j]=='-');
         j++;
       }
-      while( j<n && iExp<1000000 ){
-        if( zIn[j]>='0' && zIn[j]<='9' ){
-          iExp = iExp*10 + zIn[j] - '0';
-        }
+      /* A non-digit ends the exponent.  Do not skip it and keep
+      ** reading, or "1e-2.5" becomes 1e-25. */
+      while( j<n && iExp<1000000
+          && zIn[j]>='0' && zIn[j]<='9' ){
+        iExp = iExp*10 + zIn[j] - '0';
         j++;
       }
       if( neg ) iExp = -iExp;
